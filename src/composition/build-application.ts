@@ -13,6 +13,7 @@ import HealthHandler from "../infrastructure/grpc/handlers/health.handler";
 import GrpcService from "../infrastructure/grpc/service";
 import GetOrCreateProfileUseCase from "../application/use-cases/profile/get-or-create-profile";
 import GetProfileUseCase from "../application/use-cases/profile/get-profile";
+import UpdateProfileUseCase from "../application/use-cases/profile/update-profile";
 import AuthController from "../infrastructure/proxy/controllers/auth.controller";
 import ProfileController from "../infrastructure/proxy/controllers/profile.controller";
 import AuthRoutes from "../infrastructure/proxy/routes/auth.routes";
@@ -61,12 +62,14 @@ function buildApplication() {
 
     const getProfileUseCase = new GetProfileUseCase();
     const getProfileByUserUseCase = new GetProfileByUserUseCase();
+    const updateProfileUseCase = new UpdateProfileUseCase();
 
     const profileController = new ProfileController(
         responseAdapter,
         authService,
         getProfileByUserUseCase,
         getProfileUseCase,
+        updateProfileUseCase,
     );
 
     const authRoutes = new AuthRoutes(authController);
