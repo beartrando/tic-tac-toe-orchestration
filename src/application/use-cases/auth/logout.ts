@@ -1,13 +1,17 @@
 import * as responseProto from "../../../contracts/proto/common/response";
-import authClient from "../../../infrastructure/grpc/clients/auth.client";
-import AuthHelper from "../../../infrastructure/grpc/helpers/auth.helper";
+import AuthGateway from "../../ports/auth-gateway.port";
 import SessionAccessToken from "../../../domain/session/value-objects/session-access-token.vo";
 
 export class LogoutUseCase {
+    constructor(
+        private readonly authClient: AuthGateway,
+    ) {
+    }
+
     async execute(
         accessToken: SessionAccessToken,
     ): Promise<responseProto.SuccessResponse | null> {
-        return authClient.logout(AuthHelper.getMetadata(accessToken));
+        return this.authClient.logout(accessToken);
     }
 }
 

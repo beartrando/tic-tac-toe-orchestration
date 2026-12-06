@@ -1,5 +1,3 @@
-jest.mock('../../../infrastructure/grpc/clients/profile.client', () => ({__esModule: true, default: {}, ProfileClient: class {}}));
-jest.mock('../../../infrastructure/grpc/clients/auth.client', () => ({__esModule: true, default: {}, AuthClient: class {}}));
 
 import {createHash} from 'crypto';
 import UpdateProfileUseCase from './update-profile';

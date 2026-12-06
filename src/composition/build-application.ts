@@ -1,3 +1,8 @@
+import authClient from "../infrastructure/grpc/clients/auth.client";
+import profileClient from "../infrastructure/grpc/clients/profile.client";
+import GrpcAuthGateway from "../infrastructure/grpc/gateways/grpc-auth.gateway";
+import GrpcProfileGateway from "../infrastructure/grpc/gateways/grpc-profile.gateway";
+import appConfig from "../infrastructure/app/config";
 import DbService from "../infrastructure/db/service";
 import MessageService from "../infrastructure/message/service";
 import JobService from "../infrastructure/job/service";
@@ -37,16 +42,19 @@ function buildApplication() {
     const jobService = new JobService(jobConfig, messageConfig, messageProducersConfig)
     const dbService = new DbService();
 
-    const anonymousSignInUseCase = new AnonymousSignInUseCase();
-    const getOrCreateProfileUseCase = new GetOrCreateProfileUseCase();
-    const getUserUseCase = new GetUserUseCase();
-    const refreshTokensUseCase = new RefreshTokensUseCase();
-    const logoutUseCase = new LogoutUseCase();
+    const authGateway = new GrpcAuthGateway(authClient);
+    const profileGateway = new GrpcProfileGateway(profileClient);
+
+    const anonymousSignInUseCase = new AnonymousSignInUseCase(authGateway);
+    const getOrCreateProfileUseCase = new GetOrCreateProfileUseCase(profileGateway);
+    const getUserUseCase = new GetUserUseCase(authGateway);
+    const refreshTokensUseCase = new RefreshTokensUseCase(authGateway);
+    const logoutUseCase = new LogoutUseCase(authGateway);
 
     const responseAdapter = new ResponseAdapter();
 
-    const healthUseCase = new HealthUseCase(dbService, messageService, jobService);
-    const statusUseCase = new StatusUseCase;
+    const healthUseCase = new HealthUseCase(dbService, messageService, jobService, appConfig);
+    const statusUseCase = new StatusUseCase(appConfig);
     const livezUseCase = new LivezUseCase;
     const readyzUseCase = new ReadyzUseCase;
 
@@ -60,9 +68,9 @@ function buildApplication() {
         logoutUseCase
     );
 
-    const getProfileUseCase = new GetProfileUseCase();
-    const getProfileByUserUseCase = new GetProfileByUserUseCase();
-    const updateProfileUseCase = new UpdateProfileUseCase();
+    const getProfileUseCase = new GetProfileUseCase(profileGateway);
+    const getProfileByUserUseCase = new GetProfileByUserUseCase(profileGateway);
+    const updateProfileUseCase = new UpdateProfileUseCase(profileGateway, authGateway);
 
     const profileController = new ProfileController(
         responseAdapter,

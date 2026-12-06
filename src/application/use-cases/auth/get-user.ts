@@ -1,18 +1,22 @@
-import authClient from "../../../infrastructure/grpc/clients/auth.client";
 import * as authProto from "../../../contracts/proto/auth";
-import AuthHelper from "../../../infrastructure/grpc/helpers/auth.helper";
+import AuthGateway from "../../ports/auth-gateway.port";
 import SessionAccessToken from "../../../domain/session/value-objects/session-access-token.vo";
 import UserId from "../../../domain/user/value-objects/user-id.vo";
 
 export class GetUserUseCase {
+    constructor(
+        private readonly authClient: AuthGateway,
+    ) {
+    }
+
     async execute(
         userId: UserId,
         accessToken: SessionAccessToken,
     ): Promise<authProto.UserResponse | null> {
         const request: authProto.UserIdRequest = {userId: userId.value};
-        return authClient.get(
+        return this.authClient.get(
             request,
-            AuthHelper.getMetadata(accessToken)
+            accessToken
         );
     }
 }

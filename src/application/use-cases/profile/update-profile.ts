@@ -1,10 +1,9 @@
 import {createHash} from "crypto";
+import AuthGateway from "../../ports/auth-gateway.port";
+import ProfileGateway from "../../ports/profile-gateway.port";
 import * as profileProto from "../../../contracts/proto/profile";
 import * as authProto from "../../../contracts/proto/auth";
 import * as errorProto from "../../../contracts/proto/common/error";
-import profileClient, {ProfileClient} from "../../../infrastructure/grpc/clients/profile.client";
-import authClient, {AuthClient} from "../../../infrastructure/grpc/clients/auth.client";
-import AuthHelper from "../../../infrastructure/grpc/helpers/auth.helper";
 import SessionAccessToken from "../../../domain/session/value-objects/session-access-token.vo";
 import {ServiceUnavailableError} from "@shared/errors";
 
@@ -25,8 +24,8 @@ export type UpdateProfileInput = {
  */
 export class UpdateProfileUseCase {
     constructor(
-        private readonly profile: Pick<ProfileClient, "update"> = profileClient,
-        private readonly auth: Pick<AuthClient, "updateEmail"> = authClient,
+        private readonly profile: Pick<ProfileGateway, "update">,
+        private readonly auth: Pick<AuthGateway, "updateEmail">,
     ) {
     }
 
@@ -34,8 +33,6 @@ export class UpdateProfileUseCase {
         input: UpdateProfileInput,
         accessToken: SessionAccessToken,
     ): Promise<profileProto.ProfileResponse> {
-        const metadata = AuthHelper.getMetadata(accessToken);
-
         let avatar = input.avatar.trim();
 
         if (avatar === GRAVATAR_REQUEST) {
@@ -45,7 +42,7 @@ export class UpdateProfileUseCase {
                 return UpdateProfileUseCase.validationError("Email is required for Gravatar");
             }
 
-            const userResp = await this.auth.updateEmail(authProto.UpdateEmailRequest.create({email}), metadata);
+            const userResp = await this.auth.updateEmail(authProto.UpdateEmailRequest.create({email}), accessToken);
 
             if (!userResp) {
                 throw new ServiceUnavailableError("Auth");
@@ -60,7 +57,7 @@ export class UpdateProfileUseCase {
 
         const profileResp = await this.profile.update(
             profileProto.UpdateProfileRequest.create({nickname: input.nickname, avatar}),
-            metadata,
+            accessToken,
         );
 
         if (!profileResp) {
